@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Dante ve ses ağları için hızlı IP aracı")]
-[assembly: AssemblyVersion("1.22.0.0")]
-[assembly: AssemblyFileVersion("1.22.0.0")]
+[assembly: AssemblyVersion("1.23.0.0")]
+[assembly: AssemblyFileVersion("1.23.0.0")]
 
 namespace Technoscope
 {
@@ -667,6 +667,7 @@ namespace Technoscope
                 }
                 return;
             }
+            AppDomain.CurrentDomain.UnhandledException += (o, e) => HataYaz(e.ExceptionObject);
             try { if (Environment.OSVersion.Version.Major >= 6) SetProcessDPIAware(); } catch { }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
@@ -674,6 +675,21 @@ namespace Technoscope
             Tema.Yukle(MainForm.AyarDosyasi);
             Guncelleme.EskiyiSil();
             do { Yeniden = false; Application.Run(new MainForm()); } while (Yeniden);
+        }
+
+        // Program beklenmedik bir hatayla kapanırsa nedenini ayar klasörüne yazar ve gösterir
+        static void HataYaz(object hata)
+        {
+            string dosya = Path.Combine(Path.GetDirectoryName(MainForm.AyarDosyasi), "IPSetup-hata.txt");
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(dosya));
+                File.WriteAllText(dosya, DateTime.Now + "  v" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2) + "\r\n" + hata, Encoding.UTF8);
+            }
+            catch { }
+            var ex = hata as Exception;
+            MessageBox.Show(Dil.T("Program bir hata yüzünden kapanıyor:\n", "The program has to close because of an error:\n", "Das Programm wird wegen eines Fehlers beendet:\n") + (ex != null ? ex.Message : "") + "\n\n" + dosya,
+                "Technoscope IP Setup", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         // Web sitesi için örnek verili ekran görüntüsü:  --ekran dosya.png tr|en|de acik|koyu
@@ -1206,6 +1222,15 @@ namespace Technoscope
 
         // ================= Ağ kartları =================
         bool alanlariDoldur = true;
+        bool acilistaTara;
+
+        protected override async void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            if (!acilistaTara) return;
+            acilistaTara = false;
+            await BosAdresBul();
+        }
 
         // Seçili kartın ağına göre adres alanlarını yenile, eski tarama sonucunu temizle
         // ---- Ekran görüntüsü için örnek veri (--ekran) ----
@@ -1242,7 +1267,11 @@ namespace Technoscope
             txtGw.Text = "";
             doldururken = false;
             if (davranis == 1 && SeciliKart() != null && SeciliKart().OperationalStatus == OperationalStatus.Up)
-                BeginInvoke((Action)(async () => await BosAdresBul()));
+            {
+                // Açılışta pencere henüz oluşmamıştır ve BeginInvoke hata verip programı kapatır; taramayı pencere görününce başlat
+                if (IsHandleCreated) BeginInvoke((Action)(async () => await BosAdresBul()));
+                else acilistaTara = true;
+            }
         }
 
         void KartlariYukle(bool doldur)
