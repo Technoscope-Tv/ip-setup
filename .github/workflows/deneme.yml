@@ -1,0 +1,61 @@
+name: Gecici deneme
+on:
+  push:
+    branches: [claude/deneme-acilis]
+permissions:
+  contents: read
+jobs:
+  dene:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exe'yi derle
+        shell: pwsh
+        run: |
+          $ad = "Technoscope_IP_Setup"
+          $kaynak = "IPAyarla.cs"
+          # Sürüm kaynak koddaki AssemblyVersion'dan (ör. 1.19.0.0 → v1.19)
+          $m = Select-String -Path $kaynak -Pattern 'AssemblyVersion\("(\d+)\.(\d+)\.' | Select-Object -First 1
+          if (-not $m) { throw "AssemblyVersion bulunamadı" }
+          $v = "v" + $m.Matches[0].Groups[1].Value + "." + $m.Matches[0].Groups[2].Value
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $csc = & $vswhere -latest -products * -find "MSBuild\**\Bin\Roslyn\csc.exe" | Select-Object -First 1
+          if (-not $csc) { throw "csc.exe bulunamadı" }
+          $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
+          $exe = "${ad}_$v.exe"
+          & $csc /nologo /target:winexe /platform:anycpu /optimize+ /langversion:7.3 /codepage:65001 `
+            /lib:$fw /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.IO.Compression.dll `
+            /win32icon:app.ico /resource:logo_small.png,logo.png /resource:oui.gz,oui.gz `
+            /resource:kilavuz\tr.md,kilavuz-tr.md /resource:kilavuz\en.md,kilavuz-en.md /resource:kilavuz\de.md,kilavuz-de.md /out:$exe $kaynak
+          if ($LASTEXITCODE -ne 0) { throw "Derleme başarısız" }
+          New-Item -ItemType Directory -Force cikti | Out-Null
+          Copy-Item $exe cikti/
+          Compress-Archive -Path cikti/* -DestinationPath "${ad}_$v.zip" -Force
+          "ZIP=${ad}_$v.zip" >> $env:GITHUB_ENV
+          "SURUM=$v" >> $env:GITHUB_ENV
+          "EXE=$exe" >> $env:GITHUB_ENV
+      - name: Acilis
+        shell: powershell
+        run: |
+          foreach ($v in "1.21","1.22") {
+            Invoke-WebRequest -UseBasicParsing "https://github.com/Technoscope-Tv/ip-setup/releases/download/v$v/Technoscope_IP_Setup_v$v.zip" -OutFile "$v.zip"
+            Expand-Archive "$v.zip" -DestinationPath . -Force
+          }
+          $d = "$env:APPDATA\Technoscope"; New-Item -ItemType Directory -Force $d | Out-Null
+          $isler = @()
+          foreach ($dav in 0,1) {
+            Set-Content -Encoding UTF8 "$d\IPAyarla.txt" "AYAR|dil|tr","AYAR|davranis|$dav"
+            $ps = foreach ($v in "1.21","1.22","1.23") { Start-Process ".\Technoscope_IP_Setup_v$v.exe" -PassThru }
+            Start-Sleep 25
+            foreach ($p in $ps) { $p.Refresh(); "SONUC davranis=$dav $($p.StartInfo.FileName) acik=$(-not $p.HasExited) pencere='$($p.MainWindowTitle)' ad=$($p.ProcessName)" }
+            $ps | Where-Object { -not $_.HasExited } | Stop-Process -Force
+          }
+          Get-ChildItem $d | ForEach-Object { "DOSYA $($_.Name)" }
+          # guncelleme yolu: v1.21 -> v1.23
+          Set-Content -Encoding UTF8 "$d\IPAyarla.txt" "AYAR|dil|tr","AYAR|davranis|1"
+          Copy-Item .\Technoscope_IP_Setup_v1.21.exe .\eski.exe
+          $p = Start-Process .\Technoscope_IP_Setup_v1.23.exe -ArgumentList "--eskisini-sil","`"$pwd\eski.exe`"" -PassThru
+          Start-Sleep 8; $p.Refresh()
+          "SONUC guncelleme acik=$(-not $p.HasExited) pencere='$($p.MainWindowTitle)' eskiSilindi=$(-not (Test-Path eski.exe))"
+          Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='.NET Runtime'} -MaxEvents 4 -ErrorAction SilentlyContinue | ForEach-Object { "OLAY " + $_.Message }
+          exit 0
