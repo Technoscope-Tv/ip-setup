@@ -1,0 +1,65 @@
+name: Gecici deneme
+on:
+  push:
+    branches: [claude/deneme-kisayol]
+permissions:
+  contents: read
+jobs:
+  dene:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exe'yi derle
+        shell: pwsh
+        run: |
+          $ad = "Technoscope_IP_Setup"
+          $kaynak = "IPAyarla.cs"
+          # Sürüm kaynak koddaki AssemblyVersion'dan (ör. 1.19.0.0 → v1.19)
+          $m = Select-String -Path $kaynak -Pattern 'AssemblyVersion\("(\d+)\.(\d+)\.' | Select-Object -First 1
+          if (-not $m) { throw "AssemblyVersion bulunamadı" }
+          $v = "v" + $m.Matches[0].Groups[1].Value + "." + $m.Matches[0].Groups[2].Value
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $csc = & $vswhere -latest -products * -find "MSBuild\**\Bin\Roslyn\csc.exe" | Select-Object -First 1
+          if (-not $csc) { throw "csc.exe bulunamadı" }
+          $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
+          $exe = "${ad}_$v.exe"
+          & $csc /nologo /target:winexe /platform:anycpu /optimize+ /langversion:7.3 /codepage:65001 `
+            /lib:$fw /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.IO.Compression.dll `
+            /win32icon:app.ico /resource:logo_small.png,logo.png /resource:oui.gz,oui.gz `
+            /resource:kilavuz\tr.md,kilavuz-tr.md /resource:kilavuz\en.md,kilavuz-en.md /resource:kilavuz\de.md,kilavuz-de.md /out:$exe $kaynak
+          if ($LASTEXITCODE -ne 0) { throw "Derleme başarısız" }
+          New-Item -ItemType Directory -Force cikti | Out-Null
+          Copy-Item $exe cikti/
+          Compress-Archive -Path cikti/* -DestinationPath "${ad}_$v.zip" -Force
+          "ZIP=${ad}_$v.zip" >> $env:GITHUB_ENV
+          "SURUM=$v" >> $env:GITHUB_ENV
+          "EXE=$exe" >> $env:GITHUB_ENV
+      - name: Ekran görüntüleri
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          New-Item -ItemType Directory -Force ekran | Out-Null
+          foreach ($d in "tr","en","de") { foreach ($t in "acik","koyu") {
+            $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\ip-$d-$t.png",$d,$t -Wait -PassThru
+            "ip-$d-$t.png: $($p.ExitCode)"
+          } }
+      - name: Kisayol ve denetleme
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $as = [Reflection.Assembly]::LoadFile((Resolve-Path $env:EXE).Path)
+          $g = $as.GetType("Technoscope.Guncelleme")
+          $f = [Reflection.BindingFlags]"Static,Public,NonPublic"
+          $yol = $g.GetMethod("MasaustuKisayolu",$f).Invoke($null,@())
+          $w = New-Object -ComObject WScript.Shell
+          "kisayol: $yol -> $($w.CreateShortcut($yol).TargetPath)"
+          $eski = "$pwd\Technoscope_IP_Setup_v1.21.exe"; $yeni = (Resolve-Path $env:EXE).Path
+          $k = $w.CreateShortcut($yol); $k.TargetPath = $eski; $k.IconLocation = "$eski,0"; $k.Save()
+          $g.GetMethod("KisayollariDuzelt",$f).Invoke($null,@($eski,$yeni))
+          $k = $w.CreateShortcut($yol); "duzeltme: $($k.TargetPath) | $($k.IconLocation)"
+          if ($k.TargetPath -ne $yeni) { throw "kisayol duzelmedi" }
+          "Bak (v1.22 iken, beklenen False): $($g.GetMethod('Bak',$f).Invoke($null,@()))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ekran
+          path: ekran/*.png
