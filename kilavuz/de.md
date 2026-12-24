@@ -58,7 +58,13 @@ Beim Start prüft das Programm einmal im Internet, ob es eine neue Version gibt.
 - Das Programm installiert nie etwas von selbst. Ohne Klick ändert sich nichts.
 - Ihre Einstellungen bleiben erhalten.
 - Liegt das Programm in einem Ordner ohne Schreibrecht, öffnet sich die Release-Seite im Browser; dort die neue Zip-Datei laden.
-- Zeigt eine Desktop-Verknüpfung auf die alte exe, die Verknüpfung für die neue exe neu anlegen (der Dateiname enthält die Version).
+- Mit der Schaltfläche **Nach Updates suchen** können Sie jederzeit selbst prüfen.
+- Nach einem Update öffnet die Desktop-Verknüpfung von selbst die neue Version.
+
+## Desktop-Verknüpfung {#kisayol}
+
+Die Schaltfläche **Desktop-Verknüpfung** im Kopfbereich legt die Verknüpfung "Technoscope IP Setup" auf den Desktop. Wenn Sie die exe in einen anderen Ordner verschieben, klicken Sie erneut darauf.
+
 ## Fehlerbehebung {#sorunlar}
 
 **„Adresse konnte nicht gesetzt werden“**
