@@ -3,7 +3,7 @@ on:
   push:
     branches: [claude/deneme-kisayol]
 permissions:
-  contents: read
+  contents: write
 jobs:
   dene:
     runs-on: windows-latest
@@ -59,7 +59,11 @@ jobs:
           $k = $w.CreateShortcut($yol); "duzeltme: $($k.TargetPath) | $($k.IconLocation)"
           if ($k.TargetPath -ne $yeni) { throw "kisayol duzelmedi" }
           "Bak (v1.22 iken, beklenen False): $($g.GetMethod('Bak',$f).Invoke($null,@()))"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ekran
-          path: ekran/*.png
+      - name: Goruntuleri gecici dala kaydet
+        shell: pwsh
+        run: |
+          git config user.name "technoscope-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ekran/*.png
+          git commit -m "deneme goruntuleri [skip ci]"
+          git push
