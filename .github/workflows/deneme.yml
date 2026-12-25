@@ -34,6 +34,9 @@ jobs:
           "ZIP=${ad}_$v.zip" >> $env:GITHUB_ENV
           "SURUM=$v" >> $env:GITHUB_ENV
           "EXE=$exe" >> $env:GITHUB_ENV
+      - name: Ekrani buyut
+        shell: powershell
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
       - name: Ekran görüntüleri
         shell: pwsh
         continue-on-error: true
