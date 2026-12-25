@@ -58,12 +58,12 @@ When it starts, the program checks once on the internet whether a new version ex
 - The program never installs anything by itself. Nothing changes until you click.
 - Your settings are kept.
 - If the program is in a folder it cannot write to, the release page opens in your browser; download the new zip there.
-- You can also check at any time with the **Check for updates** button.
+- You can also check at any time with the **Check for updates** link in the header.
 - After an update, the desktop shortcut opens the new version by itself.
 
 ## Desktop shortcut {#kisayol}
 
-The **Create desktop shortcut** button in the header puts a "Technoscope IP Setup" shortcut on the desktop. If you move the exe to another folder, click it again.
+The **Create desktop shortcut** button at the bottom of the window puts a "Technoscope IP Setup" shortcut on the desktop. If you move the exe to another folder, click it again.
 
 ## Troubleshooting {#sorunlar}
 
