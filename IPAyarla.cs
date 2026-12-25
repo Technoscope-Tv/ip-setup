@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Dante ve ses ağları için hızlı IP aracı")]
-[assembly: AssemblyVersion("1.24.0.0")]
-[assembly: AssemblyFileVersion("1.24.0.0")]
+[assembly: AssemblyVersion("1.25.0.0")]
+[assembly: AssemblyFileVersion("1.25.0.0")]
 
 namespace Technoscope
 {
@@ -995,7 +995,7 @@ namespace Technoscope
             Font = new Font("Segoe UI", 9.5f);
             AutoScaleMode = AutoScaleMode.Dpi;
             AutoScaleDimensions = new SizeF(96f, 96f);
-            ClientSize = new Size(560, 866);
+            ClientSize = new Size(560, 856);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
             // ---- Başlık ----
@@ -1126,17 +1126,17 @@ namespace Technoscope
             g3.Controls.Add(btnEkSil);
 
             // ---- Düğmeler ve durum ----
-            btnUygula = new Button { Text = Dil.T("Uygula", "Apply", "Übernehmen"), Location = new Point(316, 774), Size = new Size(116, 36), BackColor = Mavi, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Tag = "sabit", Font = new Font("Segoe UI Semibold", 10.5f) };
+            btnUygula = new Button { Text = Dil.T("Uygula", "Apply", "Übernehmen"), Location = new Point(316, 804), Size = new Size(116, 36), BackColor = Mavi, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Tag = "sabit", Font = new Font("Segoe UI Semibold", 10.5f) };
             btnUygula.FlatAppearance.BorderSize = 0;
             btnUygula.Click += async (o, e) => await Uygula();
-            btnKapat = new Button { Text = Dil.T("Kapat", "Close", "Schließen"), Location = new Point(440, 774), Size = new Size(104, 36), FlatStyle = FlatStyle.System };
+            btnKapat = new Button { Text = Dil.T("Kapat", "Close", "Schließen"), Location = new Point(440, 804), Size = new Size(104, 36), FlatStyle = FlatStyle.System };
             btnKapat.Click += (o, e) => Close();
             Controls.Add(btnUygula); Controls.Add(btnKapat);
-            lblDurum = new Label { Location = new Point(16, 770), Size = new Size(290, 44), ForeColor = Metin };
+            lblDurum = new Label { Location = new Point(16, 764), Size = new Size(528, 34), ForeColor = Metin };
             Controls.Add(lblDurum);
 
             // Diğer Technoscope programlarındaki gibi: normal bir Windows düğmesi, sonucu durum satırında
-            var btnKisayol = new Button { Text = Dil.T("Masaüstüne kısayol oluştur", "Create desktop shortcut", "Desktop-Verknüpfung"), Location = new Point(16, 824), Size = new Size(230, 28), FlatStyle = FlatStyle.System };
+            var btnKisayol = new Button { Text = Dil.T("Masaüstüne kısayol oluştur", "Create desktop shortcut", "Desktop-Verknüpfung"), Location = new Point(16, 804), Size = new Size(230, 36), FlatStyle = FlatStyle.System };
             new ToolTip().SetToolTip(btnKisayol, Dil.T("Güncellemeden sonra kısayol kendiliğinden yeni sürümü açar.", "After an update the shortcut opens the new version by itself.", "Nach einem Update öffnet die Verknüpfung von selbst die neue Version."));
             btnKisayol.Click += (o, e) =>
             {
