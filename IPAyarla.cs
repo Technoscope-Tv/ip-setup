@@ -25,8 +25,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Dante ve ses ağları için hızlı IP aracı")]
-[assembly: AssemblyVersion("1.23.0.0")]
-[assembly: AssemblyFileVersion("1.23.0.0")]
+[assembly: AssemblyVersion("1.24.0.0")]
+[assembly: AssemblyFileVersion("1.24.0.0")]
 
 namespace Technoscope
 {
@@ -523,7 +523,7 @@ namespace Technoscope
             return true;
         }
 
-        // Program açıkken elle denetleme (başlıktaki düğme)
+        // Program açıkken elle denetleme (başlıktaki bağlantı)
         public static void Denetle(Form f, Control btn, string baslik)
         {
             if (indiriliyor || TestModu()) return;
@@ -995,7 +995,7 @@ namespace Technoscope
             Font = new Font("Segoe UI", 9.5f);
             AutoScaleMode = AutoScaleMode.Dpi;
             AutoScaleDimensions = new SizeF(96f, 96f);
-            ClientSize = new Size(560, 830);
+            ClientSize = new Size(560, 866);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
             // ---- Başlık ----
@@ -1046,26 +1046,6 @@ namespace Technoscope
             var lblBy = new Label { Text = "by Kamil Özgen  ·  Technoscope  ·  v" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2), Location = new Point(129, 66), AutoSize = true, ForeColor = Color.FromArgb(120, 140, 170), Font = new Font("Segoe UI", 9f), BackColor = Koyu };
             header.Controls.Add(lblBy);
             Guncelleme.Bagla(this, lblBy, null, "Technoscope IP Setup", null);
-
-            var ipucuBaslik = new ToolTip();
-            var btnKisayol = BaslikDugmesi(Dil.T("Masaüstüne kısayol oluştur", "Create desktop shortcut", "Desktop-Verknüpfung"), 130, 166);
-            ipucuBaslik.SetToolTip(btnKisayol, Dil.T("Masaüstüne \"Technoscope IP Setup\" adlı kısayol koyar. Güncellemeden sonra kısayol yeni sürümü açar.",
-                                                     "Puts a \"Technoscope IP Setup\" shortcut on the desktop. After an update it opens the new version.",
-                                                     "Legt die Verknüpfung \"Technoscope IP Setup\" auf den Desktop. Nach einem Update öffnet sie die neue Version."));
-            btnKisayol.Click += (o, e) =>
-            {
-                try
-                {
-                    Guncelleme.MasaustuKisayolu();
-                    lblDurum.ForeColor = Yesil;
-                    lblDurum.Text = Dil.T("Masaüstüne \"Technoscope IP Setup\" kısayolu kondu.", "\"Technoscope IP Setup\" shortcut placed on the desktop.", "Verknüpfung \"Technoscope IP Setup\" auf dem Desktop angelegt.");
-                }
-                catch (Exception ex) { Hata(Dil.T("Kısayol oluşturulamadı: ", "Could not create the shortcut: ", "Verknüpfung konnte nicht angelegt werden: ") + (ex.InnerException ?? ex).Message); }
-            };
-            header.Controls.Add(btnKisayol);
-            var btnDenetle = BaslikDugmesi(Dil.T("Güncellemeleri denetle", "Check for updates", "Nach Updates suchen"), 302, 142);
-            btnDenetle.Click += (o, e) => Guncelleme.Denetle(this, btnDenetle, "Technoscope IP Setup");
-            header.Controls.Add(btnDenetle);
 
             // ---- Açıklama ----
             Controls.Add(new Label
@@ -1155,20 +1135,24 @@ namespace Technoscope
             lblDurum = new Label { Location = new Point(16, 770), Size = new Size(290, 44), ForeColor = Metin };
             Controls.Add(lblDurum);
 
+            // Diğer Technoscope programlarındaki gibi: normal bir Windows düğmesi, sonucu durum satırında
+            var btnKisayol = new Button { Text = Dil.T("Masaüstüne kısayol oluştur", "Create desktop shortcut", "Desktop-Verknüpfung"), Location = new Point(16, 824), Size = new Size(230, 28), FlatStyle = FlatStyle.System };
+            new ToolTip().SetToolTip(btnKisayol, Dil.T("Güncellemeden sonra kısayol kendiliğinden yeni sürümü açar.", "After an update the shortcut opens the new version by itself.", "Nach einem Update öffnet die Verknüpfung von selbst die neue Version."));
+            btnKisayol.Click += (o, e) =>
+            {
+                try
+                {
+                    Guncelleme.MasaustuKisayolu();
+                    lblDurum.ForeColor = Yesil;
+                    lblDurum.Text = Dil.T("Masaüstüne \"Technoscope IP Setup\" kısayolu kondu.", "\"Technoscope IP Setup\" shortcut placed on the desktop.", "Verknüpfung \"Technoscope IP Setup\" auf dem Desktop angelegt.");
+                }
+                catch (Exception ex) { Hata(Dil.T("Kısayol oluşturulamadı: ", "Could not create the shortcut: ", "Verknüpfung konnte nicht angelegt werden: ") + (ex.InnerException ?? ex).Message); }
+            };
+            Controls.Add(btnKisayol);
+
             rbStatik.Checked = true;
             AyarlariYukle();
             KartlariYukle(true);
-        }
-
-        static Button BaslikDugmesi(string yazi, int x, int en)
-        {
-            var b = new Button
-            {
-                Text = yazi, Location = new Point(x, 87), Size = new Size(en, 25), Tag = "sabit", FlatStyle = FlatStyle.Flat, BackColor = Koyu, ForeColor = Color.White,
-                Cursor = Cursors.Hand, Font = new Font("Segoe UI", 8.5f), TabStop = false
-            };
-            b.FlatAppearance.BorderColor = Color.FromArgb(70, 90, 120);
-            return b;
         }
 
         GroupBox Grup(string baslik, int y, int h)
@@ -2121,16 +2105,21 @@ namespace Technoscope
                 x += 34;
             }
 
-            var lnkMail = new LinkLabel { Text = Dil.T("İletişim", "Contact", "Kontakt"), AutoSize = true, Location = new Point(450, 78), BackColor = Koyu, LinkColor = AcikMavi, ActiveLinkColor = Color.White, LinkBehavior = LinkBehavior.HoverUnderline, Font = new Font("Segoe UI", 9f) };
+            var lnkMail = new LinkLabel { Text = Dil.T("İletişim", "Contact", "Kontakt"), AutoSize = true, Location = new Point(450, 88), BackColor = Koyu, LinkColor = AcikMavi, ActiveLinkColor = Color.White, LinkBehavior = LinkBehavior.HoverUnderline, Font = new Font("Segoe UI", 9f) };
             lnkMail.LinkClicked += (o, e) => MailAc();
             ipucu.SetToolTip(lnkMail, MailAdres);
             header.Controls.Add(lnkMail);
-            var lnkGit = new LinkLabel { Text = "GitHub", AutoSize = true, Location = new Point(504, 78), BackColor = Koyu, LinkColor = AcikMavi, ActiveLinkColor = Color.White, LinkBehavior = LinkBehavior.HoverUnderline, Font = new Font("Segoe UI", 9f) };
+            var lnkGit = new LinkLabel { Text = "GitHub", AutoSize = true, Location = new Point(504, 88), BackColor = Koyu, LinkColor = AcikMavi, ActiveLinkColor = Color.White, LinkBehavior = LinkBehavior.HoverUnderline, Font = new Font("Segoe UI", 9f) };
             lnkGit.LinkClicked += (o, e) => Ac(GitHubAdres);
             ipucu.SetToolTip(lnkGit, Dil.T("Yeni sürümler", "New versions", "Neue Versionen"));
             header.Controls.Add(lnkGit);
             // "İletişim" yazısının uzunluğu dile göre değişir; GitHub'ı hemen yanına yerleştir
             lnkGit.Left = lnkMail.Right + 4;
+            // Canlı Altyazı'daki gibi: İletişim'in solunda "Güncellemeleri denetle" bağlantısı
+            var lnkGuncelle = new LinkLabel { Text = Dil.T("Güncellemeleri denetle", "Check for updates", "Nach Updates suchen"), AutoSize = true, Location = new Point(450, 88), BackColor = Koyu, LinkColor = AcikMavi, ActiveLinkColor = Color.White, LinkBehavior = LinkBehavior.HoverUnderline, Font = new Font("Segoe UI", 9f) };
+            lnkGuncelle.LinkClicked += (o, e) => Guncelleme.Denetle(this, lnkGuncelle, "Technoscope IP Setup");
+            header.Controls.Add(lnkGuncelle);
+            lnkGuncelle.Left = 450 - lnkGuncelle.PreferredWidth - 14;
         }
 
         void MailAc()

@@ -58,12 +58,12 @@ Program açılışta internetten yeni sürüm olup olmadığına bir kez bakar. 
 - Program kendiliğinden hiçbir şey kurmaz. Siz basmadıkça bir şey değişmez.
 - Ayarlarınız korunur.
 - Program yazılamayan bir klasördeyse sürüm sayfası tarayıcıda açılır; yeni zip'i oradan indirin.
-- **Güncellemeleri denetle** düğmesiyle istediğiniz zaman kendiniz de bakabilirsiniz.
+- Başlıktaki **Güncellemeleri denetle** bağlantısıyla istediğiniz zaman kendiniz de bakabilirsiniz.
 - Masaüstündeki kısayol güncellemeden sonra kendiliğinden yeni sürümü açar.
 
 ## Masaüstü kısayolu {#kisayol}
 
-Başlıktaki **Masaüstüne kısayol oluştur** düğmesi masaüstüne "Technoscope IP Setup" kısayolunu koyar. Exe'yi başka bir klasöre taşırsanız düğmeye yeniden basın.
+Pencerenin altındaki **Masaüstüne kısayol oluştur** düğmesi masaüstüne "Technoscope IP Setup" kısayolunu koyar. Exe'yi başka bir klasöre taşırsanız düğmeye yeniden basın.
 
 ## Sorun giderme {#sorunlar}
 
