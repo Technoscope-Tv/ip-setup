@@ -74,7 +74,7 @@ jobs:
           foreach ($t in 0,1) {
             Set-Content -Encoding UTF8 "$d\IPAyarla.txt" "AYAR|dil|tr","AYAR|davranis|0","AYAR|tepsi|$t"
             $p = Start-Process $exe -PassThru; Start-Sleep 8
-            [void][W]::PostMessage([W]::FindWindow([NullString]::Value,"IP Setup"),0x10,[IntPtr]::Zero,[IntPtr]::Zero); Start-Sleep 3; $p.Refresh()
+            [void][W]::PostMessage([W]::FindWindow([NullString]::Value,"IP Setup"),0x112,[IntPtr]0xF060,[IntPtr]::Zero); Start-Sleep 3; $p.Refresh()
             "SONUC carpi tepsi=$t calisiyor=$(-not $p.HasExited) gorunur=$(Gorunur)"
           }
           $q = Start-Process $exe -PassThru; Start-Sleep 5; $q.Refresh()
