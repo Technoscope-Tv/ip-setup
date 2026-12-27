@@ -46,46 +46,31 @@ jobs:
             $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\ip-$d-$t.png",$d,$t -Wait -PassThru
             "ip-$d-$t.png: $($p.ExitCode)"
           } }
-      - name: v2 denemesi
+      - name: v3 denemesi
         shell: powershell
         run: |
           $exe = (Resolve-Path $env:EXE).Path
-          $as = [Reflection.Assembly]::LoadFile($exe)
-          $f = [Reflection.BindingFlags]"Static,Public,NonPublic"
-          $wb = $as.GetType("Technoscope.WindowsBaslat"); $gu = $as.GetType("Technoscope.Guncelleme")
-          $wb.GetMethod("Ayarla",$f).Invoke($null,@($true))
-          "SONUC gorev acik=$($wb.GetProperty('Acik',$f).GetValue($null))"
-          "SONUC yol=$($wb.GetMethod('KayitliYol',$f).Invoke($null,@()))"
-          schtasks /query /tn "Technoscope IP Setup" /xml | Select-String "RunLevel|Arguments|Battery|TimeLimit" | ForEach-Object { "SONUC $($_.Line.Trim())" }
-          $wb.GetMethod("Ayarla",$f).Invoke($null,@($false))
-          "SONUC silindi acik=$($wb.GetProperty('Acik',$f).GetValue($null))"
-          $w = New-Object -ComObject WScript.Shell; $desk=[Environment]::GetFolderPath("Desktop")
-          $k=$w.CreateShortcut("$desk\Technoscope IP Setup.lnk"); $k.TargetPath="$pwd\eski.exe"; $k.Save()
           $d = "$env:APPDATA\Technoscope"; New-Item -ItemType Directory -Force $d | Out-Null
-          Add-Type 'using System;using System.Runtime.InteropServices;public class W{[DllImport("user32.dll")]public static extern bool IsWindowVisible(IntPtr h);[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern IntPtr FindWindow(string c,string t);[DllImport("user32.dll")]public static extern bool PostMessage(IntPtr h,int m,IntPtr w,IntPtr l);}'
-          function Gorunur { $h=[W]::FindWindow([NullString]::Value,"IP Setup"); ($h -ne [IntPtr]::Zero) -and [W]::IsWindowVisible($h) }
-          # guncelleme: eski kisayol yeni adi alir
+          Add-Type 'using System;using System.Runtime.InteropServices;public class W{[DllImport("user32.dll")]public static extern bool IsWindowVisible(IntPtr h);[DllImport("user32.dll")]public static extern bool IsIconic(IntPtr h);[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern IntPtr FindWindow(string c,string t);[DllImport("user32.dll")]public static extern bool PostMessage(IntPtr h,int m,IntPtr w,IntPtr l);}'
+          function H { [W]::FindWindow([NullString]::Value,"IP Setup") }
+          function Durum { $h=H; "kopya=$(@(Get-Process Technoscope_IP_Setup* -ErrorAction SilentlyContinue).Count) gorunur=$([W]::IsWindowVisible($h)) kucuk=$([W]::IsIconic($h))" }
+          function Komut($k) { [void][W]::PostMessage((H),0x112,[IntPtr]$k,[IntPtr]::Zero); Start-Sleep 3 }
+          function Ikinci { $q = Start-Process $exe -PassThru; Start-Sleep 5 }
+          Set-Content -Encoding UTF8 "$d\IPAyarla.txt" "AYAR|dil|tr","AYAR|davranis|0","AYAR|tepsi|1"
+          Start-Process $exe; Start-Sleep 8; "SONUC ilk: $(Durum)"
+          Ikinci; "SONUC acikken ikinci: $(Durum)"
+          Komut 0xF020; "SONUC kucultuldu: $(Durum)"; Ikinci; "SONUC kucukken ikinci: $(Durum)"
+          Komut 0xF060; "SONUC saat yaninda: $(Durum)"; Ikinci; "SONUC saat yanindayken ikinci: $(Durum)"
+          # yonetici olmayan bir surec isaret verebiliyor mu
+          Set-Content c.ps1 'try { $h=[Threading.EventWaitHandle]::OpenExisting("TechnoscopeIPSetup.Goster",[Security.AccessControl.EventWaitHandleRights]"Modify,Synchronize"); [void]$h.Set(); $r="acildi" } catch { $r="HATA $_" }; $g = whoami /groups | Select-String "Mandatory Level"; Set-Content C:\Users\Public\c.txt "$r $g"'
+          Copy-Item c.ps1 C:\Users\Public\c.ps1
+          Komut 0xF060
+          runas /trustlevel:0x20000 "powershell -ExecutionPolicy Bypass -File C:\Users\Public\c.ps1"; Start-Sleep 8
+          "SONUC yetkisiz surec: $(Get-Content C:\Users\Public\c.txt -ErrorAction SilentlyContinue) -> $(Durum)"
+          # guncelleme: eski acikken yeni surum --eskisini-sil ile acilir
           Copy-Item $exe eski.exe
-          $p = Start-Process $exe -ArgumentList "--eskisini-sil","`"$pwd\eski.exe`"" -PassThru; Start-Sleep 8
-          $l=Get-ChildItem $desk -Filter *IP*.lnk | ForEach-Object { "$($_.Name)->$(Split-Path -Leaf $w.CreateShortcut($_.FullName).TargetPath)" }
-          "SONUC kisayol: $($l -join ', ')  gorunur=$(Gorunur)"
-          $p | Stop-Process -Force
-          # carpi: secili degilken kapanir, seciliyken saatin yaninda kalir
-          foreach ($t in 0,1) {
-            Set-Content -Encoding UTF8 "$d\IPAyarla.txt" "AYAR|dil|tr","AYAR|davranis|0","AYAR|tepsi|$t"
-            $p = Start-Process $exe -PassThru; Start-Sleep 8
-            [void][W]::PostMessage([W]::FindWindow([NullString]::Value,"IP Setup"),0x112,[IntPtr]0xF060,[IntPtr]::Zero); Start-Sleep 3; $p.Refresh()
-            "SONUC carpi tepsi=$t calisiyor=$(-not $p.HasExited) gorunur=$(Gorunur)"
-          }
-          $q = Start-Process $exe -PassThru; Start-Sleep 5; $q.Refresh()
-          "SONUC ikinci kopya kapandi=$($q.HasExited) pencere geri=$(Gorunur)"
+          Start-Process $exe -ArgumentList "--eskisini-sil","`"$pwd\eski.exe`""; Start-Sleep 6; "SONUC guncelleme argumaniyla: $(Durum)"
           Get-Process Technoscope_IP_Setup* -ErrorAction SilentlyContinue | Stop-Process -Force
-          foreach ($a in 0,1) {
-            Set-Content -Encoding UTF8 "$d\IPAyarla.txt" "AYAR|dil|tr","AYAR|davranis|1","AYAR|acilistepsi|$a"
-            $p = Start-Process $exe -ArgumentList "--acilis" -PassThru; Start-Sleep 10; $p.Refresh()
-            "SONUC acilis gizli=$a calisiyor=$(-not $p.HasExited) gorunur=$(Gorunur)"
-            $p | Stop-Process -Force; Start-Sleep 1
-          }
           Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='.NET Runtime'} -MaxEvents 2 -ErrorAction SilentlyContinue | ForEach-Object { "SONUC OLAY $($_.Message)" }
           Remove-Item "$d\IPAyarla.txt"
           exit 0
