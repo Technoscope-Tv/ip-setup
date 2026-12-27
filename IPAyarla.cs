@@ -1398,7 +1398,7 @@ namespace Technoscope
                              "\nIP    : 192.168.1.20   Mask: 255.255.255.0\nGateway: 192.168.1.1";
             doldururken = false;
             Musait(Dil.T("✓ 192.168.1.50 boş.", "✓ 192.168.1.50 is free.", "✓ 192.168.1.50 ist frei."), Yesil);
-            lblDurum.ForeColor = Yesil; lblDurum.Text = "Masaüstüne \"Technoscope IP Setup\" kısayolu kondu.";
+            lblDurum.Text = "";
             ActiveControl = null;
         }
 
