@@ -73,6 +73,8 @@ Three boxes at the bottom of the window:
 - **Start with Windows:** the program opens when you sign in. It is set up with Task Scheduler, so no permission prompt appears.
 - **At Windows start, stay next to the clock:** hidden only when Windows starts it.
 
+If the program is already running, the shortcut does not open a second copy; the open window comes to the front.
+
 ## Troubleshooting {#sorunlar}
 
 **"Could not set the address"**
