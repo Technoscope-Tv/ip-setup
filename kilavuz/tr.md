@@ -63,7 +63,15 @@ Program açılışta internetten yeni sürüm olup olmadığına bir kez bakar. 
 
 ## Masaüstü kısayolu {#kisayol}
 
-Pencerenin altındaki **Masaüstüne kısayol oluştur** düğmesi masaüstüne "Technoscope IP Setup" kısayolunu koyar. Exe'yi başka bir klasöre taşırsanız düğmeye yeniden basın.
+Pencerenin altındaki **Masaüstüne kısayol oluştur** düğmesi masaüstüne "IP Setup" kısayolunu koyar. Exe'yi başka bir klasöre taşırsanız düğmeye yeniden basın.
+
+## Saatin yanı ve Windows ile başlatma {#baslat}
+
+Pencerenin altındaki üç kutu:
+
+- **Çarpıya basınca kapanmasın, saatin yanında çalışsın:** çarpı programı saatin yanındaki simgeye küçültür. Simgeye tıklayınca geri gelir, sağ tıkta **Çıkış** vardır. **Kapat** düğmesi programı kapatır.
+- **Windows ile başlat:** program oturum açınca kendiliğinden açılır. Görev Zamanlayıcı ile kurulur, izin penceresi çıkmaz.
+- **Windows açılışında saatin yanında başlasın:** yalnız Windows açarken gizli başlar.
 
 ## Sorun giderme {#sorunlar}
 
