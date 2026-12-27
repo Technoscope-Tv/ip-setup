@@ -52,9 +52,9 @@ jobs:
           $exe = (Resolve-Path $env:EXE).Path
           $d = "$env:APPDATA\Technoscope"; New-Item -ItemType Directory -Force $d | Out-Null
           Add-Type 'using System;using System.Runtime.InteropServices;public class W{[DllImport("user32.dll")]public static extern bool IsWindowVisible(IntPtr h);[DllImport("user32.dll")]public static extern bool IsIconic(IntPtr h);[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern IntPtr FindWindow(string c,string t);[DllImport("user32.dll")]public static extern bool PostMessage(IntPtr h,int m,IntPtr w,IntPtr l);}'
-          function H { [W]::FindWindow([NullString]::Value,"IP Setup") }
-          function Durum { $h=H; "kopya=$(@(Get-Process Technoscope_IP_Setup* -ErrorAction SilentlyContinue).Count) gorunur=$([W]::IsWindowVisible($h)) kucuk=$([W]::IsIconic($h))" }
-          function Komut($k) { [void][W]::PostMessage((H),0x112,[IntPtr]$k,[IntPtr]::Zero); Start-Sleep 3 }
+          function Pen { [W]::FindWindow([NullString]::Value,"IP Setup") }
+          function Durum { $h=Pen; "kopya=$(@(Get-Process Technoscope_IP_Setup* -ErrorAction SilentlyContinue).Count) gorunur=$([W]::IsWindowVisible($h)) kucuk=$([W]::IsIconic($h))" }
+          function Komut($k) { [void][W]::PostMessage((Pen),0x112,[IntPtr]$k,[IntPtr]::Zero); Start-Sleep 3 }
           function Ikinci { $q = Start-Process $exe -PassThru; Start-Sleep 5 }
           Set-Content -Encoding UTF8 "$d\IPAyarla.txt" "AYAR|dil|tr","AYAR|davranis|0","AYAR|tepsi|1"
           Start-Process $exe; Start-Sleep 8; "SONUC ilk: $(Durum)"
