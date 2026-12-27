@@ -73,6 +73,8 @@ Drei Kästchen unten im Fenster:
 - **Mit Windows starten:** Das Programm öffnet sich bei der Anmeldung. Eingerichtet über die Aufgabenplanung, ohne Berechtigungsfrage.
 - **Beim Windows-Start neben der Uhr starten:** nur beim Windows-Start verborgen.
 
+Läuft das Programm schon, öffnet die Verknüpfung keine zweite Kopie; das offene Fenster kommt nach vorn.
+
 ## Fehlerbehebung {#sorunlar}
 
 **„Adresse konnte nicht gesetzt werden“**

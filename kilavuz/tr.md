@@ -73,6 +73,8 @@ Pencerenin altındaki üç kutu:
 - **Windows ile başlat:** program oturum açınca kendiliğinden açılır. Görev Zamanlayıcı ile kurulur, izin penceresi çıkmaz.
 - **Windows açılışında saatin yanında başlasın:** yalnız Windows açarken gizli başlar.
 
+Program açıkken kısayola yeniden basarsanız ikinci kopya açılmaz, açık olan pencere öne gelir.
+
 ## Sorun giderme {#sorunlar}
 
 **"Adres verilemedi"**

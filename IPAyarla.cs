@@ -15,6 +15,7 @@ using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security;
+using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -26,8 +27,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Dante ve ses ağları için hızlı IP aracı")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyFileVersion("3.0.0.0")]
 
 namespace Technoscope
 {
@@ -672,7 +673,8 @@ namespace Technoscope
             { var ar = Environment.GetCommandLineArgs(); if (ar.Length > 2 && ar[1] == "--ekran") { Environment.Exit(EkranGoruntusu(ar.Skip(1).ToArray())); return; } }
             Dil.Yukle(MainForm.AyarDosyasi);
             var argumanlar = Environment.GetCommandLineArgs().Skip(1).ToArray();
-            if (argumanlar.Length == 0 && MainForm.TepsidekiniGoster()) return;
+            // Program açıksa ikinci kopya açılmaz; güncellemeyle açılan yeni sürüm (--eskisini-sil) bundan etkilenmez
+            if (argumanlar.Length == 0 && TekKopya.OneGetir()) return;
             if (!IsAdmin())
             {
                 try { Process.Start(new ProcessStartInfo(Application.ExecutablePath) { UseShellExecute = true, Verb = "runas" }); }
@@ -681,6 +683,11 @@ namespace Technoscope
                     MessageBox.Show(Dil.T("Bu program adres değiştirebilmek için yönetici izni ister.\n\nLütfen açılan pencerede \"Evet\"e tıklayın.", "This program needs administrator rights to change addresses.\n\nPlease click \"Yes\" in the window that opens.", "Dieses Programm benötigt Administratorrechte, um Adressen zu ändern.\n\nBitte klicken Sie im folgenden Fenster auf \"Ja\"."),
                         "Technoscope IP Setup", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
+                return;
+            }
+            if (!TekKopya.Sahiplen() && !argumanlar.Contains("--eskisini-sil"))
+            {
+                if (!argumanlar.Contains(WindowsBaslat.Arg)) TekKopya.OneGetir();
                 return;
             }
             AppDomain.CurrentDomain.UnhandledException += (o, e) => HataYaz(e.ExceptionObject);
@@ -812,6 +819,46 @@ namespace Technoscope
             }
             catch { }
         }
+    }
+
+    // Programdan tek kopya: açık olan (yönetici) program bu olayı tutar; sonradan açılan kopya olayı işaretleyip kapanır
+    static class TekKopya
+    {
+        const string Ad = "TechnoscopeIPSetup.Goster";
+        static EventWaitHandle olay;
+        [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int islem);
+
+        // true: ilk kopya bu
+        public static bool Sahiplen()
+        {
+            // Kısayoldan açılan kopya henüz yönetici değildir; izin penceresi çıkmadan işaret verebilsin diye kullanıcıya izin
+            var izin = new EventWaitHandleSecurity();
+            izin.AddAccessRule(new EventWaitHandleAccessRule(WindowsIdentity.GetCurrent().User, EventWaitHandleRights.FullControl, AccessControlType.Allow));
+            try
+            {
+                bool yeni;
+                olay = new EventWaitHandle(false, EventResetMode.AutoReset, Ad, out yeni, izin);
+                return yeni;
+            }
+            catch (UnauthorizedAccessException) { return false; }
+        }
+
+        // Açık kopya varsa öne gelmesini ister
+        public static bool OneGetir()
+        {
+            try
+            {
+                using (var h = EventWaitHandle.OpenExisting(Ad, EventWaitHandleRights.Modify | EventWaitHandleRights.Synchronize))
+                {
+                    AllowSetForegroundWindow(-1);
+                    h.Set();
+                }
+                return true;
+            }
+            catch { return false; }
+        }
+
+        public static bool Istendi() { return olay != null && olay.WaitOne(0); }
     }
 
     class AdapterItem
@@ -1243,9 +1290,7 @@ namespace Technoscope
         // ================= Saatin yanı ve Windows ile başlatma =================
         bool tepsiSecili, acilisTepsi, cikiliyor;
         NotifyIcon tepsi;
-        EventWaitHandle goster;
         System.Windows.Forms.Timer gosterSaat;
-        const string GosterAdi = "TechnoscopeIPSetup.Goster";
 
         void AcilisKutulari()
         {
@@ -1267,12 +1312,17 @@ namespace Technoscope
             chkSaat.CheckedChanged += (o, e) => { acilisTepsi = chkSaat.Checked; AyarlariKaydet(); };
             Controls.AddRange(new Control[] { chkTepsi, chkBaslat, chkSaat });
 
+            // Kısayola yeniden basılırsa (TekKopya) bu pencere öne gelir
+            gosterSaat = new System.Windows.Forms.Timer { Interval = 300 };
+            gosterSaat.Tick += (o, e) => { if (TekKopya.Istendi()) AnaGoster(); };
+            gosterSaat.Start();
+
             FormClosing += (o, e) =>
             {
                 if (TepsiyeGider(e.CloseReason, tepsiSecili, Program.Yeniden, cikiliyor)) { e.Cancel = true; TepsiyeKucult(); }
                 cikiliyor = false;
             };
-            FormClosed += (o, e) => TepsiKaldir();
+            FormClosed += (o, e) => { gosterSaat.Dispose(); TepsiKaldir(); };
             if (Program.Acilista)
             {
                 Program.Acilista = false;
@@ -1293,17 +1343,10 @@ namespace Technoscope
             menu.Items.Add(Dil.T("Çıkış", "Exit", "Beenden"), null, (o, e) => { cikiliyor = true; Close(); });
             tepsi = new NotifyIcon { Icon = Icon ?? SystemIcons.Application, Text = "IP Setup", ContextMenuStrip = menu, Visible = true };
             tepsi.MouseClick += (o, e) => { if (e.Button == MouseButtons.Left) AnaGoster(); };
-            // Kısayol yeniden tıklanırsa ikinci bir program açılmaz, bu pencere gelir
-            goster = new EventWaitHandle(false, EventResetMode.AutoReset, GosterAdi);
-            gosterSaat = new System.Windows.Forms.Timer { Interval = 300 };
-            gosterSaat.Tick += (o, e) => { if (goster != null && goster.WaitOne(0)) AnaGoster(); };
-            gosterSaat.Start();
         }
 
         void TepsiKaldir()
         {
-            if (gosterSaat != null) { gosterSaat.Dispose(); gosterSaat = null; }
-            if (goster != null) { goster.Close(); goster = null; }
             if (tepsi != null) { tepsi.Visible = false; tepsi.Dispose(); tepsi = null; }
         }
 
@@ -1312,14 +1355,8 @@ namespace Technoscope
             Show();
             if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
             Activate();
+            if (OwnedForms.Length > 0) OwnedForms[OwnedForms.Length - 1].Activate();   // açık alt pencere önde kalsın
             TepsiKaldir();
-        }
-
-        // Saatin yanında duran program varsa onu öne getirir
-        internal static bool TepsidekiniGoster()
-        {
-            try { using (var h = EventWaitHandle.OpenExisting(GosterAdi)) h.Set(); return true; }
-            catch { return false; }
         }
 
         GroupBox Grup(string baslik, int y, int h)
