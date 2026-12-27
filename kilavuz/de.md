@@ -63,7 +63,15 @@ Beim Start prüft das Programm einmal im Internet, ob es eine neue Version gibt.
 
 ## Desktop-Verknüpfung {#kisayol}
 
-Die Schaltfläche **Desktop-Verknüpfung** unten im Fenster legt die Verknüpfung "Technoscope IP Setup" auf den Desktop. Wenn Sie die exe in einen anderen Ordner verschieben, klicken Sie erneut darauf.
+Die Schaltfläche **Desktop-Verknüpfung** unten im Fenster legt die Verknüpfung "IP Setup" auf den Desktop. Wenn Sie die exe in einen anderen Ordner verschieben, klicken Sie erneut darauf.
+
+## Neben der Uhr und Start mit Windows {#baslat}
+
+Drei Kästchen unten im Fenster:
+
+- **Schließen: neben der Uhr weiterlaufen:** Das X legt das Programm als Symbol neben die Uhr. Ein Klick holt es zurück, Rechtsklick bietet **Beenden**. Die Schaltfläche **Schließen** beendet das Programm.
+- **Mit Windows starten:** Das Programm öffnet sich bei der Anmeldung. Eingerichtet über die Aufgabenplanung, ohne Berechtigungsfrage.
+- **Beim Windows-Start neben der Uhr starten:** nur beim Windows-Start verborgen.
 
 ## Fehlerbehebung {#sorunlar}
 

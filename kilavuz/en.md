@@ -63,7 +63,15 @@ When it starts, the program checks once on the internet whether a new version ex
 
 ## Desktop shortcut {#kisayol}
 
-The **Create desktop shortcut** button at the bottom of the window puts a "Technoscope IP Setup" shortcut on the desktop. If you move the exe to another folder, click it again.
+The **Create desktop shortcut** button at the bottom of the window puts an "IP Setup" shortcut on the desktop. If you move the exe to another folder, click it again.
+
+## Next to the clock and start with Windows {#baslat}
+
+Three boxes at the bottom of the window:
+
+- **Close button keeps it running next to the clock:** the X sends the program to the icon next to the clock. Click the icon to bring it back; right-click for **Exit**. The **Close** button exits.
+- **Start with Windows:** the program opens when you sign in. It is set up with Task Scheduler, so no permission prompt appears.
+- **At Windows start, stay next to the clock:** hidden only when Windows starts it.
 
 ## Troubleshooting {#sorunlar}
 
